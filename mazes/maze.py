@@ -314,6 +314,9 @@ def generate_wilson(size):
         cell = start
         # This walk's steps, in order
         buf = []
+        walk_count = 0
+        frame_at = {}  # cell → index into the walk frames (walk_idx) of its most recent visit
+        entry_of = {}  # buf position of an erase step → walk_idx index of its entry cell
         while cell not in in_tree:
             path = _walk_path(direction_from, start, cell)
             gs = GenStep(
@@ -324,6 +327,9 @@ def generate_wilson(size):
                 phase="walk"
             )
             buf.append(gs)
+
+            frame_at[cell] = walk_count
+            walk_count += 1
 
             dr, dc = random.choice([
                 (dr, dc) for dr, dc in DIRECTIONS
@@ -342,6 +348,7 @@ def generate_wilson(size):
                               erased=frozenset(erased),    # ...with the loop bursting
                               current=cell,
                               phase="erase")
+                entry_of[len(buf)] = frame_at[nxt]
                 buf.append(gs)
 
             direction_from[cell] = (dr, dc)  # overwrite — last exit wins
@@ -363,7 +370,8 @@ def generate_wilson(size):
                     # span = len(step.erased) + LEAD_IN # loop cells + 5 before entry
                     j = bisect.bisect_left(walk_idx, e) # walk_idx[:j] precede the erase
                     # keep.update(walk_idx[max(0, j - span): j])
-                    entry = j - len(step.erased)  # entry cell's frame sits len(erased) back from the erase
+                    # entry = j - len(step.erased)  # entry cell's frame sits len(erased) back from the erase
+                    entry = entry_of[e]
                     keep.update(walk_idx[max(0, entry - lead_in): max(0, entry)])  # lead-in before entry
                     keep.update(walk_idx[max(0, j - min(len(step.erased), loop_cap)): j])  # last loop_cap loop frames
 
