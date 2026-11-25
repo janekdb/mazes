@@ -5,6 +5,7 @@ from itertools import pairwise
 import bisect
 
 Cell = tuple[int, int]
+Direction = tuple[int, int] # a (dr, dc) step, not a position
 
 @dataclass(frozen=True)
 class GenStep:
@@ -79,7 +80,7 @@ class Maze:
     def get_linked_cells(self):
         return self.edges
 
-DIRECTIONS = [(0, 1), (1, 0), (0, -1), (-1, 0)]   # E, S, W, N
+DIRECTIONS: list[Direction] = [(0, 1), (1, 0), (0, -1), (-1, 0)]   # E, S, W, N
 
 def _shuffled_directions():
     directions = list(DIRECTIONS)
@@ -158,6 +159,7 @@ def generate_backtracker(size):
                 break
         if found:
             # print(f'current: {current}, next_cell: {next_cell}')
+            assert next_cell is not None
             m.link_cells(current, next_cell)
             current = next_cell
             visited.add(current)
@@ -310,7 +312,7 @@ def generate_wilson(size):
     while len(in_tree) < size * size:
         # any cell outside the tree. Randomised for visual appeal.
         start = random.choice([c for c in cells if c not in in_tree])
-        direction_from = {} # the loop-erasure trick
+        direction_from: dict[Cell, Direction] = {} # the loop-erasure trick
         # --- random walk until we hit the tree ---
         cell = start
         # This walk's steps, in order
@@ -368,6 +370,7 @@ def generate_wilson(size):
 
             for e, step in enumerate(buf):
                 if step.phase == "erase":
+                    assert step.erased is not None  # erase steps always carry their loop
                     # span = len(step.erased) + LEAD_IN # loop cells + 5 before entry
                     j = bisect.bisect_left(walk_idx, e) # walk_idx[:j] precede the erase
                     # keep.update(walk_idx[max(0, j - span): j])

@@ -13,7 +13,10 @@
 
 from mazes.maze import Cell, Maze
 from collections import defaultdict, deque
+from collections.abc import Generator
 from collections.abc import Iterator
+
+SearchStep = tuple[set[Cell], set[Cell], Cell]   # (visited, frontier, current)
 
 def adjacency(maze: Maze) -> dict[Cell, set[Cell]]:
     """One-pass index from the edge set O(E) build, O(1) neighbour lookup"""
@@ -41,10 +44,9 @@ def solve(maze: Maze, start: Cell, goal: Cell) -> list[Cell]:
 
     raise ValueError(f"No path from {start} to {goal}")
 
-
 def solve_steps(
     maze: Maze, start: Cell, goal: Cell
-) -> Iterator[tuple[set[Cell], set[Cell], Cell]]:
+) -> Generator[SearchStep, None, list[Cell]]:
     """Yield (visited, frontier, current) per BFS step; return the final path."""
     adj = adjacency(maze)
     parents: dict[Cell, Cell] = {start: start}  # start is it's own parent
@@ -80,7 +82,9 @@ from itertools import count
 def _manhattan(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
-def solve_astar_steps(maze, start, goal):
+def solve_astar_steps(
+        maze, start, goal
+) -> Generator[SearchStep, None, list[Cell]]:
     adj = adjacency(maze)
     parents = {start: start}
     g = {start: 0} # cost so-far dict
