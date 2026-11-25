@@ -131,7 +131,8 @@ def _build_phase_ms(size):
     # When size is 40 this is 30
     # At 60 and above it is 20
     walk = max(20, 120 * 10 // size)
-    commit = 1000
+    commit = min(1000, 1000 * 20 // size) # ≤20→1000, 40→500, 80→250
+    commit_per_cell = min(50, max(20, 50 * 20 // size)) # ≤20→50, 40→25, 80→20
     erase = min(1000, 1000 * 20 // size)
     return {
             "advance":  advance,
@@ -139,6 +140,7 @@ def _build_phase_ms(size):
             "backtrack": backtrack,
             "walk": walk,
             "commit": commit,
+            "commit_per_cell": commit_per_cell,
             "erase": erase,
         }
 
@@ -152,7 +154,7 @@ def main():
     render_mode = "gif"
     generate_mode = "wilson"
     solve_mode = "astar"
-    size = 60
+    size = 80
 
     build_phase_ms = _build_phase_ms(size)
     search_ms = _search_ms(size)
@@ -207,7 +209,7 @@ def main():
             # Reduce time for short carved corridor as Wilson generates many of these after
             # the initial longer carves
             if step.phase == "commit":
-                duration = min(duration, 50 * len(step.carved))
+                duration = min(duration, build_phase_ms["commit_per_cell"] * len(step.carved))
 
             for frame in frames:
                 timeline.append((frame, duration))

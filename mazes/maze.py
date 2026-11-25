@@ -302,6 +302,7 @@ def generate_wilson(size):
     lead_in = max(1, min(LEAD_IN, 6 - (size - 1) // 10))
     loop_cap = max(3, LOOP_CAP * 20 // size)  # ≤20→10, 30→6, 40→5, 60→3, 80→3
     min_loop = max(MIN_LOOP, 2 * (size // 10))  # ≤30→6, 40→8, 60→12, 80→16
+    commit_min = max(COMMIT_MIN, size // 20) # ≤59→2, 60–79→3, 80+→4
 
     cells = [(r, c) for r in range(size) for c in range(size)]
     in_tree = {random.choice(cells)} # seed the tree with one cell
@@ -357,7 +358,7 @@ def generate_wilson(size):
         # Final loop-erased path: start -> tree contact. Known now: direction_from is final
         path = _walk_path(direction_from, start, cell)   # start → tree-contact
         had_erase = any(s.phase == "erase" for s in buf)
-        trivial = len(path) <= COMMIT_MIN and not had_erase
+        trivial = len(path) <= commit_min and not had_erase
 
         if not trivial:
             # Flush: Keep every erase beat, stride the walk frames
