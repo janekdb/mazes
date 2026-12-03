@@ -19,7 +19,7 @@ class GenStep:
     stack: tuple[Cell, ...] | None = None
     doomed: frozenset[Cell] | None = None  # cells about to be backtracked
     junction: Cell | None = None # cell where backtracking stops & carving resumes
-    phase: Phase | None = None # "advance" | "dead_end" | "backtrack"
+    phase: Phase | None = None
     # kruskal field
     cell_set_lookup: Mapping[Cell, Cell] | None = None
     # Wilson field: corridor to flash on commit
@@ -261,7 +261,7 @@ def generate_kruskal(size: int) -> Iterator[GenStep]:
             tree_size[rb] += tree_size[ra] # rb's tree grew by ra's cells
             m.link_cells(a, b)
             # yield m, roots() # snapshot for the animation
-            yield GenStep(m, cell_set_lookup=roots()) # snapshot for the animation
+            yield GenStep(m, cell_set_lookup=roots(), phase="carve") # snapshot for the animation
 
 def generate_binary_tree(size: int) -> Iterator[GenStep]:
     """For each cell, carve north or east - whichever exists"""
@@ -276,7 +276,7 @@ def generate_binary_tree(size: int) -> Iterator[GenStep]:
                 neighbours.append((r, c + 1)) # east
             if neighbours:
                 m.link_cells((r, c), random.choice(neighbours))
-                yield GenStep(m)
+                yield GenStep(m, phase="carve")
 
 def _walk_path(direction_from, start, head):
     path = [start]

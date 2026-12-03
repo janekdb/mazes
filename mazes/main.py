@@ -121,6 +121,7 @@ def _build_phase_ms(size: int) -> dict[Phase, int]:
     # When size is 40 this is 20
     # Above that it is 20
     advance = max(20, 80 * 10 // size)
+    carve = max(20, 80 * 10 // size)
     # full-second flash on dead-end recognition when the size is 10
     dead_end = 250 + 10 - size * 2
     # Backtrack at twice the pace
@@ -135,6 +136,7 @@ def _build_phase_ms(size: int) -> dict[Phase, int]:
     erase = min(1000, 1000 * 20 // size)
     return {
             "advance":  advance,
+            "carve": carve,
             "dead_end": dead_end,
             "backtrack": backtrack,
             "walk": walk,
