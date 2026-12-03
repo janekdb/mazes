@@ -1,5 +1,6 @@
 import random
 from dataclasses import dataclass
+from collections.abc import Iterator
 from collections.abc import Mapping
 from itertools import pairwise
 import bisect
@@ -122,7 +123,7 @@ def _doomed_segment(trail, visited, size):
         segment.append(cell)
     return segment
 
-def generate_backtracker(size):
+def generate_backtracker(size: int) -> Iterator[GenStep]:
     """Generate a maze from a random walk"""
     m = Maze(size)
     yield GenStep(m)
@@ -221,7 +222,7 @@ def _all_walls(size):
             if r + 1 < size:
                 yield (r, c), (r + 1, c)
 
-def generate_kruskal(size):
+def generate_kruskal(size: int) -> Iterator[GenStep]:
     """Kruskal assembled:
        Kruskal's insight: shuffle all possible walls, and open each one only if its two cells are in different regions
        (opening it would connect them without making a loop).
@@ -260,7 +261,7 @@ def generate_kruskal(size):
             # yield m, roots() # snapshot for the animation
             yield GenStep(m, cell_set_lookup=roots()) # snapshot for the animation
 
-def generate_binary_tree(size):
+def generate_binary_tree(size: int) -> Iterator[GenStep]:
     """For each cell, carve north or east - whichever exists"""
     m = Maze(size)
     yield m, None
@@ -295,7 +296,7 @@ COMMIT_MIN = 2
 # smallest loop (in cells) that gets an erase beat
 MIN_LOOP = 6
 
-def generate_wilson(size):
+def generate_wilson(size: int) -> Iterator[GenStep]:
     m = Maze(size)
     yield GenStep(m)
 

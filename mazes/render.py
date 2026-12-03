@@ -2,7 +2,7 @@ import colorsys
 from dataclasses import dataclass
 from itertools import pairwise
 from PIL import Image, ImageDraw
-
+from mazes.maze import Maze
 
 def _p(s):
     print(s, end="")
@@ -32,7 +32,7 @@ def _print_cell():
     _p("   ")
 
 
-def render(maze):
+def render(maze: Maze) -> None:
     links = maze.get_linked_cells()
 
     size = maze.size
@@ -97,7 +97,7 @@ def iter_walls(maze, cell_size):
                 yield x, y, x, y + cell_size
 
 
-def render_svg(maze):
+def render_svg(maze: Maze) -> str:
     """Create an SVG representation of the maze"""
     cell_size = 10
     size = maze.size
