@@ -12,7 +12,7 @@ from mazes.render import render, render_frame, render_svg, RenderStyle
 from mazes.solve import solve
 from mazes.solve import solve_steps
 from mazes.solve import solve_astar_steps
-
+from mazes.maze import Phase
 
 def _render_step(step: GenStep) -> list[Image.Image]:
     """Adapt a GenStep to render_frame, choosing colours from the phase."""
@@ -115,7 +115,7 @@ FINAL_MS = 5000
 # TODO: flash the loop-to-be-erased
 
 # durations in ms, keyed by the frame's kind
-def _build_phase_ms(size):
+def _build_phase_ms(size: int) -> dict[Phase, int]:
     # When size is 10 this is 80
     # When size is 20 this is 40
     # When size is 40 this is 20
@@ -132,7 +132,6 @@ def _build_phase_ms(size):
     # At 60 and above it is 20
     walk = max(20, 120 * 10 // size)
     commit = min(1000, 1000 * 20 // size) # ≤20→1000, 40→500, 80→250
-    commit_per_cell = min(50, max(20, 50 * 20 // size)) # ≤20→50, 40→25, 80→20
     erase = min(1000, 1000 * 20 // size)
     return {
             "advance":  advance,
@@ -140,9 +139,11 @@ def _build_phase_ms(size):
             "backtrack": backtrack,
             "walk": walk,
             "commit": commit,
-            "commit_per_cell": commit_per_cell,
             "erase": erase,
         }
+
+def _commit_per_cell_ms(size: int) -> int:
+    return min(50, max(20, 50 * 20 // size))   # ≤20→50, 40→25, 80→20
 
 def _search_ms(size):
     return max(20, SEARCH_MS * 10 // size)
@@ -154,9 +155,10 @@ def main():
     render_mode = "gif"
     generate_mode = "wilson"
     solve_mode = "astar"
-    size = 80
+    size = 10
 
     build_phase_ms = _build_phase_ms(size)
+    commit_per_cell_ms = _commit_per_cell_ms(size)
     search_ms = _search_ms(size)
     solve_ms = _solve_ms(size)
 
@@ -205,12 +207,12 @@ def main():
             # print(f"step: {step_idx}: frames: {len(frames)}")
             # step_idx += 1
             # print(f"phase: {step.phase}")
-            duration = build_phase_ms.get(step.phase)
+            duration = build_phase_ms.get(step.phase) if step.phase is not None else 0
             # Reduce time for short carved corridor as Wilson generates many of these after
             # the initial longer carves
             if step.phase == "commit":
                 assert step.carved is not None
-                duration = min(duration, build_phase_ms["commit_per_cell"] * len(step.carved))
+                duration = min(duration, commit_per_cell_ms * len(step.carved))
 
             for frame in frames:
                 timeline.append((frame, duration))

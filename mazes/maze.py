@@ -4,6 +4,8 @@ from collections.abc import Iterator
 from collections.abc import Mapping
 from itertools import pairwise
 import bisect
+from typing import Literal
+Phase = Literal["advance", "dead_end", "backtrack", "walk", "erase", "commit", "carve"]
 
 Cell = tuple[int, int]
 Direction = tuple[int, int] # a (dr, dc) step, not a position
@@ -17,7 +19,7 @@ class GenStep:
     stack: tuple[Cell, ...] | None = None
     doomed: frozenset[Cell] | None = None  # cells about to be backtracked
     junction: Cell | None = None # cell where backtracking stops & carving resumes
-    phase: str | None = None # "advance" | "dead_end" | "backtrack"
+    phase: Phase | None = None # "advance" | "dead_end" | "backtrack"
     # kruskal field
     cell_set_lookup: Mapping[Cell, Cell] | None = None
     # Wilson field: corridor to flash on commit
