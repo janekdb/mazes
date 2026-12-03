@@ -207,7 +207,7 @@ def main():
             # print(f"step: {step_idx}: frames: {len(frames)}")
             # step_idx += 1
             # print(f"phase: {step.phase}")
-            duration = build_phase_ms.get(step.phase) if step.phase is not None else 0
+            duration = build_phase_ms[step.phase] if step.phase is not None else 0
             # Reduce time for short carved corridor as Wilson generates many of these after
             # the initial longer carves
             if step.phase == "commit":
