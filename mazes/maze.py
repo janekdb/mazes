@@ -264,7 +264,7 @@ def generate_kruskal(size: int) -> Iterator[GenStep]:
 def generate_binary_tree(size: int) -> Iterator[GenStep]:
     """For each cell, carve north or east - whichever exists"""
     m = Maze(size)
-    yield m, None
+    yield GenStep(m)
     for r in range(size):
         for c in range(size):
             neighbours = []
@@ -274,7 +274,7 @@ def generate_binary_tree(size: int) -> Iterator[GenStep]:
                 neighbours.append((r, c + 1)) # east
             if neighbours:
                 m.link_cells((r, c), random.choice(neighbours))
-                yield m, None
+                yield GenStep(m)
 
 def _walk_path(direction_from, start, head):
     path = [start]

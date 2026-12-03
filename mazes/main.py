@@ -181,7 +181,7 @@ def main():
         for old in frames_dir.glob("maze-*.svg"):
             old.unlink()
         for i, snapshot in enumerate(snapshots):
-            svg = render_svg(snapshot)
+            svg = render_svg(snapshot.maze)
             Path(f"frames/maze-{i:04d}.svg").write_text(svg)
 
     elif render_mode == "text":
@@ -189,7 +189,7 @@ def main():
         CLEAR = "\033[2J\033[H"  # clear screen + home cursor
         for snapshot in snapshots:
             sys.stdout.write(CLEAR)
-            render(snapshot)
+            render(snapshot.maze)
             time.sleep(0.05)
 
     elif render_mode == "gif":
@@ -209,6 +209,7 @@ def main():
             # Reduce time for short carved corridor as Wilson generates many of these after
             # the initial longer carves
             if step.phase == "commit":
+                assert step.carved is not None
                 duration = min(duration, build_phase_ms["commit_per_cell"] * len(step.carved))
 
             for frame in frames:
